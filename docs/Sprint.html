@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ostrich — Sprint 1 Board</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .goal-box {
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .progress-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-bg {
+      height: 10px;
+      background: #0b1220;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover {
+      background: var(--surface-hover);
+    }
+
+    button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .story-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      transition: opacity 0.2s, border-color 0.2s;
+    }
+
+    .story-card.done {
+      opacity: 0.72;
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .story-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .story-header input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 3px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .story-title-row {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .story-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .story-card.done .story-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--muted);
+    }
+
+    .badge.key { color: var(--accent); border-color: rgba(56, 189, 248, 0.35); font-family: monospace; }
+    .badge.points { color: var(--amber); border-color: rgba(245, 158, 11, 0.35); font-weight: 600; }
+    .badge.assignee { color: var(--purple); border-color: rgba(168, 85, 247, 0.35); }
+
+    .user-story {
+      margin: 10px 0 12px 32px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .ac-list {
+      margin: 0 0 0 32px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ac-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .ac-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .ac-item.checked span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .save-indicator {
+      font-size: 0.8rem;
+      color: var(--green);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Ostrich — Sprint 1: Foundation &amp; Working Core</h1>
+        <div class="subtitle">Dec 15, 2026 – Dec 21, 2026 · 1-Week Sprint · Team: Abhiram (ui-agent), Kevin (audio)</div>
+      </div>
+      <div class="save-indicator" id="saveStatus">Saved locally</div>
+    </header>
+
+    <div class="goal-box">
+      <strong>Sprint Goal:</strong> Deliver a <strong>working end-to-end UI Agent prototype</strong> (shared <code>UI(target)</code> facade, Locator <code>snapshot</code>/<code>find</code>, Executor core actions, and a minimal agent loop) alongside the <strong>Audio design spec and working audio capture/STT prototype</strong> so both tracks can integrate in Sprint 2.
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Stories Done</div>
+        <div class="stat-value" id="storiesDone">0 / 7</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Points Completed</div>
+        <div class="stat-value" id="pointsDone">0 / 29</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Abhiram (ui-agent)</div>
+        <div class="stat-value" id="abhiramPoints">0 / 21 pts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kevin (audio)</div>
+        <div class="stat-value" id="kevinPoints">0 / 8 pts</div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div style="display:flex; justify-content:space-between; font-size:0.88rem;">
+        <span>Sprint Progress (by Story Points)</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="filter-group">
+        <button class="active" data-filter="all">All (7)</button>
+        <button data-filter="Abhiram">Abhiram (5)</button>
+        <button data-filter="Kevin">Kevin (2)</button>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="exportHtmlBtn" title="Download Sprint.html with your current progress embedded so you can commit &amp; push it">Save for Git (Download HTML)</button>
+        <button class="danger" id="resetBtn">Reset Progress</button>
+      </div>
+    </div>
+
+    <div id="storiesContainer"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ostrich_sprint_1_state_v1";
+    const DEFAULT_STATE = {"stories":{},"ac":{}};
+
+    const STORIES = [
+      {
+        key: "OST-101",
+        title: "Shared Backend Types, Protocols & UI Facade",
+        assignee: "Abhiram",
+        points: 3,
+        priority: "Highest",
+        component: "ui/backend",
+        story: "As the UI Agent developer, I want a target-agnostic UI(target) facade and shared data types (Element, Query, Candidate, ActionResult, Fingerprint), so that agent code never depends on Linux AT-SPI or Playwright directly.",
+        ac: [
+          "ui/backend/types.py defines Element, Query, Candidate, ActionResult, and Fingerprint matching docs/UIAgent.md.",
+          "Locator, Executor, and Verifier typing.Protocol interfaces are defined in locator/main.py, executor/main.py, and verifier/main.py.",
+          "Lazy create(target) factory functions load linux or browser adapters without importing unused platform dependencies.",
+          "UI(target) in ui/backend/main.py binds and exposes .locator, .executor, and .verifier."
+        ]
+      },
+      {
+        key: "OST-102",
+        title: "Locator snapshot() & Element Normalization",
+        assignee: "Abhiram",
+        points: 5,
+        priority: "Highest",
+        component: "ui/backend/locator",
+        story: "As the UI Agent, I want locator.snapshot(scope=\"active_window\") to return a flat, normalized list of visible/actionable UI elements with a snapshot hash, so that I have a consistent observation of the current screen.",
+        ac: [
+          "Browser adapter (browser.py) flattens iframes and open shadow roots into reading order (top-to-bottom, left-to-right).",
+          "Linux adapter (linux.py) walks AT-SPI active_window and completes Wayland bbox reliability spike.",
+          "Pruning rules applied: drops hidden and zero-size elements; collapses empty wrappers; deduplicates identical role/name/box; keeps off-screen (in_view=False) and disabled (enabled=False) elements.",
+          "Normalizes name_norm (strips whitespace, GTK _ mnemonics, trailing ...), caps snapshot at 300 elements, and computes a snapshot hash."
+        ]
+      },
+      {
+        key: "OST-103",
+        title: "Locator find(query) & Weighted Scoring Engine",
+        assignee: "Abhiram",
+        points: 5,
+        priority: "High",
+        component: "ui/backend/locator",
+        story: "As the UI Agent, I want locator.find(query, k=5) to rank elements using action filtering, label thresholds, and weighted scoring, so that I can reliably pick the right target element.",
+        ac: [
+          "Hard-filters elements that do not expose the requested action.",
+          "Drops elements with a label match score below 0.5 when label is provided.",
+          "Scores remaining elements using weights: Label (0.45), Role (0.30), Description (0.15), State (0.10), redistributing omitted field weights proportionally (keeping State at 0.10).",
+          "Returns top 5 Candidate objects (score >= 0.35) sorted by score, in_view, and reading order, each with a Fingerprint.",
+          "Unit tests in ui/backend/test/locator.test.py verify scoring and filtering with fake snapshots."
+        ]
+      },
+      {
+        key: "OST-104",
+        title: "Executor Core Actions (open, click, type, press, scroll)",
+        assignee: "Abhiram",
+        points: 5,
+        priority: "High",
+        component: "ui/backend/executor",
+        story: "As the UI Agent, I want to execute core UI actions and receive structured ActionResult values, so that the agent loop can branch on success or typed errors (stale, not_actionable, unsupported, timeout).",
+        ac: [
+          "Browser adapter implements open, click, type, press, and scroll via Playwright.",
+          "Linux adapter implements open, click, type, press, and scroll via AT-SPI Action/EditableText with xdg-desktop-portal RemoteDesktop fallback.",
+          "Every function returns ActionResult(ok, method, error, ms) without raising exceptions on expected UI failures.",
+          "select is deferred if time runs short (can be composed from click per docs/UIAgent.md)."
+        ]
+      },
+      {
+        key: "OST-105",
+        title: "Minimal Verifier & End-to-End Agent Loop",
+        assignee: "Abhiram",
+        points: 3,
+        priority: "Medium",
+        component: "ui/agent",
+        story: "As a user, I want a working agent loop that takes a text goal, observes the UI via locator.snapshot(), selects elements via find(), and executes actions via executor, so that Sprint 1 delivers a runnable end-to-end product.",
+        ac: [
+          "Minimal Verifier checks post-action state (snapshot hash change or expected element state).",
+          "ui/agent/main.py runs a basic multi-step loop against a real browser or Linux app target.",
+          "Demonstrates at least one working end-to-end task (e.g., open target, locate element, click/type, verify result)."
+        ]
+      },
+      {
+        key: "OST-106",
+        title: "Audio Architecture & Design Document",
+        assignee: "Kevin",
+        points: 3,
+        priority: "Highest",
+        component: "docs/Audio.md",
+        story: "As the team, we want a clear design document in docs/Audio.md defining audio capture, VAD/triggering, STT, and the output contract to ui/agent, so that audio integrates cleanly in Sprint 2.",
+        ac: [
+          "docs/Audio.md documents the audio pipeline architecture (mic capture, VAD/push-to-talk, STT engine choice).",
+          "Defines the interface/schema for transcribed commands passed to ui/agent.",
+          "Lists dependencies and Linux/GNOME audio permissions or setup requirements."
+        ]
+      },
+      {
+        key: "OST-107",
+        title: "Working Audio Capture & STT Input Prototype",
+        assignee: "Kevin",
+        points: 5,
+        priority: "High",
+        component: "ui/audio",
+        story: "As a user, I want a working audio input prototype that records speech from my microphone and outputs transcribed text, so that we have a functional audio product at the end of Sprint 1.",
+        ac: [
+          "ui/audio/ captures microphone input cleanly on Linux.",
+          "Implements basic silence/end-of-speech detection (VAD or push-to-talk).",
+          "Transcribes spoken audio to text via the chosen STT backend and prints/returns the command string.",
+          "Includes a runnable CLI/test script demonstrating live voice-to-text output."
+        ]
+      }
+    ];
+
+    let state = loadState();
+    let currentFilter = "all";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            stories: { ...DEFAULT_STATE.stories, ...parsed.stories },
+            ac: { ...DEFAULT_STATE.ac, ...parsed.ac }
+          };
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const el = document.getElementById("saveStatus");
+      el.textContent = "Saved locally";
+    }
+
+    function updateStats() {
+      let doneStories = 0;
+      let donePoints = 0;
+      let abhiramDone = 0;
+      let kevinDone = 0;
+
+      for (const s of STORIES) {
+        if (state.stories[s.key]) {
+          doneStories++;
+          donePoints += s.points;
+          if (s.assignee === "Abhiram") abhiramDone += s.points;
+          if (s.assignee === "Kevin") kevinDone += s.points;
+        }
+      }
+
+      const pct = Math.round((donePoints / 29) * 100);
+      document.getElementById("storiesDone").textContent = `${doneStories} / ${STORIES.length}`;
+      document.getElementById("pointsDone").textContent = `${donePoints} / 29`;
+      document.getElementById("abhiramPoints").textContent = `${abhiramDone} / 21 pts`;
+      document.getElementById("kevinPoints").textContent = `${kevinDone} / 8 pts`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function render() {
+      const container = document.getElementById("storiesContainer");
+      container.innerHTML = "";
+
+      const visible = STORIES.filter(s => currentFilter === "all" || s.assignee === currentFilter);
+
+      for (const s of visible) {
+        const isDone = !!state.stories[s.key];
+        const card = document.createElement("div");
+        card.className = `story-card${isDone ? " done" : ""}`;
+
+        const acHtml = s.ac.map((item, idx) => {
+          const acKey = `${s.key}_ac_${idx}`;
+          const checked = !!state.ac[acKey];
+          return `
+            <li class="ac-item${checked ? " checked" : ""}">
+              <input type="checkbox" data-ac="${acKey}" ${checked ? "checked" : ""} />
+              <span>${item}</span>
+            </li>
+          `;
+        }).join("");
+
+        card.innerHTML = `
+          <div class="story-header">
+            <input type="checkbox" data-story="${s.key}" ${isDone ? "checked" : ""} />
+            <div class="story-title-row">
+              <div class="story-title">${s.title}</div>
+              <div class="badges">
+                <span class="badge key">${s.key}</span>
+                <span class="badge assignee">${s.assignee}</span>
+                <span class="badge points">${s.points} pts</span>
+                <span class="badge">${s.priority}</span>
+                <span class="badge">${s.component}</span>
+              </div>
+            </div>
+          </div>
+          <div class="user-story">${s.story}</div>
+          <ul class="ac-list">${acHtml}</ul>
+        `;
+
+        container.appendChild(card);
+      }
+
+      container.querySelectorAll("input[data-story]").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          state.stories[e.target.dataset.story] = e.target.checked;
+          saveState();
+          updateStats();
+          render();
+        });
+      });
+
+      container.querySelectorAll("input[data-ac]").forEach(cb => {
+        cb.addEventListener("change", (e) => {
+          state.ac[e.target.dataset.ac] = e.target.checked;
+          saveState();
+          render();
+        });
+      });
+
+      updateStats();
+    }
+
+    document.querySelectorAll(".filter-group button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-group button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+      const html = document.documentElement.outerHTML.replace(
+        /const DEFAULT_STATE = .*?;/,
+        `const DEFAULT_STATE = ${JSON.stringify(state)};`
+      );
+      const blob = new Blob(["<!DOCTYPE html>\n" + html], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Sprint.html";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Reset all Sprint 1 checkboxes?")) {
+        state = { stories: {}, ac: {} };
+        saveState();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
