@@ -1,1 +1,0 @@
-sudo apt install pactl gdbus gnome-screenshot playerctl wl-paste ydotool brightnessctl
